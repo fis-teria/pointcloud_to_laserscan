@@ -92,7 +92,7 @@ LaserScanToPointCloudNode::LaserScanToPointCloudNode(const rclcpp::NodeOptions &
 
 LaserScanToPointCloudNode::~LaserScanToPointCloudNode()
 {
-  alive_.store(true);
+  alive_.store(false);
   subscription_listener_thread_.join();
 }
 
@@ -111,7 +111,7 @@ void LaserScanToPointCloudNode::subscriptionListenerThreadLoop()
           "Got a subscriber to pointcloud, starting laserscan subscriber");
         rclcpp::SensorDataQoS qos;
         qos.keep_last(input_queue_size_);
-        sub_.subscribe(this, "scan_in", qos);
+        sub_.subscribe(this, "scan_in", qos.get_rmw_qos_profile());
       }
     } else if (sub_.getSubscriber()) {
       RCLCPP_INFO(
